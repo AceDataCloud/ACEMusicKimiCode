@@ -7,17 +7,22 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
       - run: python -m unittest discover -s tests -v
-      - name: Package the plugin from the checked-out commit
+      - name: Package the plugin from the source commit
+        env:
+          PACKAGE_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
           set -euo pipefail
-          version=$(python -c 'import json; print(json.load(open("kimi.plugin.json"))["version"])')
+          version=$(git show "$PACKAGE_COMMIT:kimi.plugin.json" |
+            python -c 'import json, sys; print(json.load(sys.stdin)["version"])')
           archive="ACEMusicKimiCode-${version}.zip"
           mkdir -p dist
-          git archive --format=zip --output="dist/$archive" HEAD -- \
+          git archive --format=zip --output="dist/$archive" "$PACKAGE_COMMIT" -- \
             LICENSE README.md commands kimi.plugin.json readme skills
           cd dist
           sha256sum "$archive" > "$archive.sha256"
