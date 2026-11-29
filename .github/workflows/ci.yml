@@ -11,3 +11,19 @@ jobs:
         with:
           python-version: "3.12"
       - run: python -m unittest discover -s tests -v
+      - name: Package the plugin from the checked-out commit
+        run: |
+          set -euo pipefail
+          version=$(python -c 'import json; print(json.load(open("kimi.plugin.json"))["version"])')
+          archive="ACEMusicKimiCode-${version}.zip"
+          mkdir -p dist
+          git archive --format=zip --output="dist/$archive" HEAD -- \
+            LICENSE README.md commands kimi.plugin.json readme skills
+          cd dist
+          sha256sum "$archive" > "$archive.sha256"
+          sha256sum -c "$archive.sha256"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ace-music-kimi-plugin
+          path: dist/
+          if-no-files-found: error
