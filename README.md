@@ -17,3 +17,7 @@ Set `ACEDATACLOUD_API_TOKEN` in the environment of the Kimi process using your s
 ## First use
 
 Ask “List the ACE Music models and capabilities.” This only reads service information. To make a song, describe the idea or provide the title, lyrics and style. A successful song task returns two candidates. Uploading a reference and generating lyrics are separate billable actions. For a cover, supply one owned audio ID; for a mashup, two different compatible IDs. Keep the returned task ID and query it after reconnecting. [Pricing](https://platform.acedata.cloud/services/acemusic) · [MCP tool reference](https://platform.acedata.cloud/documents/mcp-acemusic)
+
+## Release archive
+
+The Check plugin workflow packages the source commit after its tests pass. Download `ace-music-kimi-plugin` from the workflow run for the reviewed main commit. It contains `ACEMusicKimiCode-<version>.zip` and its `.zip.sha256` file. Validate the pair with `sha256sum -c ACEMusicKimiCode-<version>.zip.sha256` before attaching both files to a matching `v<version>` release.
